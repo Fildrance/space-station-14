@@ -48,7 +48,7 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git commit --allow-empty -m "chore: empty commit to test stable -> master PR creation"
-        git push origin HEAD:stable
+        git push origin HEAD:test-stable-master-pr-creation
 
 
     - name: Create PR from stable to master
@@ -62,11 +62,11 @@ jobs:
           When merging this PR, **DO NOT** squash, **DO NOT** use the merge queue.
           **DO NOT** delete `Stable` branch after merging.
       run: |
-        if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head stable --base master --state open --json number --jq '.[].number')" ]; then
+        if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head test-stable-master-pr-creation --base master --state open --json number --jq '.[].number')" ]; then
           if [ "$DRY_RUN" = "true" ]; then
             gh pr create --dry-run --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS" || echo "::warning::DRY-RUN: PR would not be created (see gh output above)."
           else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head stable --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS"
+            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head test-stable-master-pr-creation --title "$PR_TITLE" --body "$PR_BODY" --label "$PR_LABELS"
           fi
         else
           echo "Merge from stable to master PR already exist, skipping."
