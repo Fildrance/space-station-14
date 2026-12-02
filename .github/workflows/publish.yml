@@ -40,8 +40,6 @@ jobs:
     # Checkout `stable` explicitly: the PR below is hardcoded to head=stable/base=master,
     # so the test commit must land on `stable` regardless of which ref dispatched the run.
     - uses: actions/checkout@v7
-      with:
-        ref: stable
 
     - name: Push empty commit so the backmerge PR has something to compare
       # A dry run must not have side effects, and it needs no commit (gh pr create --dry-run).
