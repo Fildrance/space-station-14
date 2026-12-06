@@ -11,13 +11,13 @@ public sealed class SegmentDisplaySheetlet : Sheetlet<PalettedStylesheet>
     {
         return
         [
-            E<SegmentDisplay>()
-                .Prop(SegmentDisplay.StylePropertyActiveColor, sheet.PositivePalette.Text)
-                .Prop(SegmentDisplay.StylePropertyInactiveColor, sheet.PositivePalette.TextDark)
-                .Prop(SegmentDisplay.StylePropertyBackgroundColor, sheet.SecondaryPalette.BackgroundDark)
-                .Prop(SegmentDisplay.StylePropertyDigitAspectRatio, 0.625f)
-                .Prop(SegmentDisplay.StylePropertyShowBackground, true)
-                .Prop(SegmentDisplay.StylePropertyShowInactiveSegments, true)
+            E<SegmentedDisplay>()
+                .Prop(SegmentedDisplay.StylePropertyActiveColor, sheet.PositivePalette.Text)
+                .Prop(SegmentedDisplay.StylePropertyInactiveColor, sheet.PositivePalette.TextDark)
+                .Prop(SegmentedDisplay.StylePropertyBackgroundColor, sheet.SecondaryPalette.BackgroundDark)
+                .Prop(SegmentedDisplay.StylePropertyDigitAspectRatio, 0.625f)
+                .Prop(SegmentedDisplay.StylePropertyShowBackground, true)
+                .Prop(SegmentedDisplay.StylePropertyShowInactiveSegments, true)
         ];
     }
 }

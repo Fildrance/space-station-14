@@ -41,3 +41,7 @@
 - type: font
   id: Emoji
   path: /Fonts/NotoEmoji.ttf
+
+- type: font
+  id: DSEG7
+  path: /Fonts/DSEG7/DSEG7Classic-BoldItalic.ttf
