@@ -67,6 +67,7 @@ public sealed partial class SignalTimerWindow : DefaultWindow
         }
         else
         {
+            Display.SetTime(TimeSpan.Zero);
             SetTimerStarted(false);
         }
     }

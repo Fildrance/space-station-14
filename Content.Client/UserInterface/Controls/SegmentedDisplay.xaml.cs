@@ -27,7 +27,7 @@ public sealed partial class SegmentedDisplay : Control
     // The timer is drawn with the DSEG7 seven segment font, so every possible segment ("88:88") is
     // rendered underneath the value in the unlit color. That mimics how real hardware shows its
     // switched off segments and keeps the digits from floating in empty space.
-    private const string TimerFontPath = "/Fonts/DSEG7/DSEG7Classic-BoldItalic.ttf";
+    private const string TimerFontPath = "/Fonts/DSEG7/DSEG7Classic-Bold.ttf";
     private const int TimerFontSize = 32;
     private const string GhostTimerText = "88:88";
 
@@ -59,17 +59,9 @@ public sealed partial class SegmentedDisplay : Control
         ApplyStyle();
     }
 
-    protected override void StylePropertiesChanged()
-    {
-        base.StylePropertiesChanged();
-        ApplyStyle();
-    }
 
     private void ApplyStyle()
     {
-        if (Ghost is null || RealValue is null)
-            return;
-
         Ghost.FontColorOverride = InactiveColor ?? StylePropertyDefault(StylePropertyInactiveColor, DefaultInactiveColor);
         RealValue.FontColorOverride = ActiveColor ?? StylePropertyDefault(StylePropertyActiveColor, DefaultActiveColor);
 
@@ -104,7 +96,7 @@ public sealed partial class SegmentedDisplay : Control
     /// Whether to draw the display background. Defaults to the stylesheet setting, or true when none is set.
     /// </summary>
     [ViewVariables, PublicAPI]
-    public bool? ShowBackground { get; set; }
+    public bool? ShowBackground { get; set; } = true;
 
     /// <summary>
     /// Whether to draw inactive segments. Defaults to the stylesheet setting, or true when none is set.
