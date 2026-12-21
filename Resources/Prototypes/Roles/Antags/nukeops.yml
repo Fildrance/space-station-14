@@ -73,8 +73,7 @@
     nameSegments:
     - NamesSyndicateElite
     nameFormat: name-format-nukie-commander
-  mindRoles:
-  - MindRoleNukeopsCommander
+  mindRole: MindRoleNukeopsCommander
 
 - type: antagSpecifier
   parent: BaseNukeops
@@ -88,8 +87,7 @@
     nameSegments:
     - NamesSyndicateNormal
     nameFormat: name-format-nukie-agent
-  mindRoles:
-  - MindRoleNukeopsMedic
+  mindRole: MindRoleNukeopsMedic
 
 - type: antagSpecifier
   parent: BaseNukeops
@@ -103,8 +101,7 @@
     nameSegments:
     - NamesSyndicateNormal
     nameFormat: name-format-nukie-operator
-  mindRoles:
-  - MindRoleNukeops
+  mindRole: MindRoleNukeops
 
 - type: antagSpecifier
   parent: BaseNukeops
@@ -118,8 +115,7 @@
     - NamesSyndicatePrefix
     - NamesSyndicateNormal
     nameFormat: name-format-nukie-generic
-  mindRoles:
-  - MindRoleLoneops
+  mindRole: MindRoleLoneops
 
 - type: startingGear
   id: SyndicateOperativeGearFullNoUplink

@@ -180,6 +180,10 @@
     exclusiveAntag: true
     antagPrototype: Nukeops
   - type: NukeopsRole
+  - type: RoleBriefing
+    briefing:
+      text: nukeops-briefing
+      sound: /Audio/Ambience/Antag/nukeops_start.ogg
 
 - type: entity
   parent: MindRoleNukeops
@@ -238,6 +242,9 @@
     roleType: FreeAgent
     subtype: role-subtype-survivor
   - type: SurvivorRole
+  - type: RoleBriefing
+    briefing:
+      text: survivor-role-greeting
 
 # Thief
 - type: entity
@@ -354,4 +361,5 @@
     subtype: role-subtype-changeling
   - type: ChangelingRole
   - type: RoleBriefing
-    briefing: changeling-briefing
+    briefing:
+      text: changeling-role-greeting

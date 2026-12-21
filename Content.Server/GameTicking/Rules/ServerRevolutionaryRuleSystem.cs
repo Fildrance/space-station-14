@@ -170,8 +170,8 @@ public sealed partial class ServerRevolutionaryRuleSystem : RevolutionaryRuleSys
             _role.MindAddRole(mindId, "MindRoleRevolutionary");
         }
 
-        if (mind is { UserId: not null } && _player.TryGetSessionById(mind.UserId, out var session))
-            _antag.SendBriefing(session, Loc.GetString("rev-role-greeting"), Color.Red, revComp.RevStartSound);
+        // if (mind is { UserId: not null } && _player.TryGetSessionById(mind.UserId, out var session))
+        //     _antag.SendBriefing(session, Loc.GetString("rev-role-greeting"), Color.Red, revComp.RevStartSound);
     }
 
     //TODO: Enemies of the revolution

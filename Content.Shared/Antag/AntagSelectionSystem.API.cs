@@ -5,7 +5,6 @@ using Content.Shared.Ghost.Components;
 using Content.Shared.Mind;
 using Content.Shared.Roles;
 using JetBrains.Annotations;
-using Robust.Shared.Audio;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -157,7 +156,7 @@ public abstract partial class AntagSelectionSystem
     [PublicAPI]
     public int GetAssignedAntagCount(Entity<AntagSelectionComponent> gameRule, ProtoId<AntagSpecifierPrototype> proto)
     {
-        return !gameRule.Comp.AssignedMinds.TryGetValue(proto, out var assigned) ? 0 : assigned.Count;
+        return gameRule.Comp.AssignedRoles.TryGetValue(proto, out var assigned) ? assigned.Count : 0;
     }
 
     /// <summary>
@@ -175,23 +174,21 @@ public abstract partial class AntagSelectionSystem
     /// <returns>
     /// A list containing, in order, the antag's mind, the session data, and the original name stored as a string.
     /// </returns>
+    // TODO: Redo this API?
     [PublicAPI]
     public IEnumerable<(EntityUid, SessionData, string)> GetAntagIdentifiers(Entity<AntagSelectionComponent?> ent)
     {
         if (!RuleQuery.Resolve(ent, ref ent.Comp, false))
             yield break;
 
-        foreach (var (_, minds) in ent.Comp.AssignedMinds)
+        foreach (var mindRoles in ent.Comp.AssignedRoles.Values)
         {
-            foreach (var (mind, name) in minds)
+            foreach (var (mind, _, session) in mindRoles)
             {
-                if (!TryComp<MindComponent>(mind, out var mindComp) || mindComp.OriginalOwnerUserId == null)
+                if (!PlayerManager.TryGetPlayerData(session, out var data))
                     continue;
 
-                if (!PlayerManager.TryGetPlayerData(mindComp.OriginalOwnerUserId.Value, out var data))
-                    continue;
-
-                yield return (mind, data, name);
+                yield return (mind, data, Name(mind));
             }
         }
     }
@@ -208,11 +205,11 @@ public abstract partial class AntagSelectionSystem
         if (!RuleQuery.Resolve(ent, ref ent.Comp, false))
             yield break;
 
-        foreach (var (_, minds) in ent.Comp.AssignedMinds)
+        foreach (var mindRoles in ent.Comp.AssignedRoles.Values)
         {
-            foreach (var identity in minds)
+            foreach (var identity in mindRoles)
             {
-                yield return identity;
+                yield return (identity.Mind, Name(identity.Mind));
             }
         }
     }
@@ -226,9 +223,9 @@ public abstract partial class AntagSelectionSystem
         if (!RuleQuery.Resolve(ent, ref ent.Comp, false))
             yield break;
 
-        foreach (var (_, minds) in ent.Comp.AssignedMinds)
+        foreach (var mindRoles in ent.Comp.AssignedRoles.Values)
         {
-            foreach (var (mind, _) in minds)
+            foreach (var (mind, _, _) in mindRoles)
             {
                 if (!TryComp<MindComponent>(mind, out var mindComp) || mindComp.OriginalOwnerUserId == null)
                     continue;
@@ -301,66 +298,8 @@ public abstract partial class AntagSelectionSystem
         if (!RuleQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return GetAliveAntagCount(ent) == ent.Comp.AssignedMinds.Count;
+        return GetAliveAntagCount(ent) == ent.Comp.AssignedRoles.Count;
     }
-
-    /// <summary>
-    /// Helper method to send the briefing text and sound to a player entity
-    /// </summary>
-    /// <param name="entity">The entity chosen to be antag</param>
-    /// <param name="briefing">The briefing text to send</param>
-    /// <param name="briefingColor">The color the briefing should be, null for default</param>
-    /// <param name="briefingSound">The sound to briefing/greeting sound to play</param>
-    [PublicAPI]
-    public void SendBriefing(EntityUid entity, string briefing, Color? briefingColor, SoundSpecifier? briefingSound)
-    {
-        if (!Mind.TryGetAttachedSession(entity, out var session))
-            return;
-
-        SendBriefing((ICommonSession?)session, briefing, briefingColor, briefingSound);
-    }
-
-    /// <summary>
-    /// Helper method to send the briefing text and sound to a list of sessions
-    /// </summary>
-    /// <param name="sessions">The sessions that will be sent the briefing</param>
-    /// <param name="briefing">The briefing text to send</param>
-    /// <param name="briefingColor">The color the briefing should be, null for default</param>
-    /// <param name="briefingSound">The sound to briefing/greeting sound to play</param>
-    [PublicAPI]
-    public void SendBriefing(List<ICommonSession> sessions, string briefing, Color? briefingColor, SoundSpecifier? briefingSound)
-    {
-        foreach (var session in sessions)
-        {
-            SendBriefing(session, briefing, briefingColor, briefingSound);
-        }
-    }
-
-    /// <summary>
-    /// Helper method to send the briefing text and sound to a session
-    /// </summary>
-    /// <param name="session">The player chosen to be an antag</param>
-    /// <param name="data">The briefing data</param>
-    private void SendBriefing(
-        ICommonSession? session,
-        BriefingData? data)
-    {
-        if (session == null || data == null)
-            return;
-
-        var text = data.Value.Text == null ? string.Empty : Loc.GetString(data.Value.Text);
-        SendBriefing(session, text, data.Value.Color, data.Value.Sound);
-    }
-
-    /// <summary>
-    /// Helper method to send the briefing text and sound to a session
-    /// </summary>
-    /// <param name="session">The player chosen to be an antag</param>
-    /// <param name="briefing">The briefing text to send</param>
-    /// <param name="briefingColor">The color the briefing should be, null for default</param>
-    /// <param name="briefingSound">The sound to briefing/greeting sound to play</param>
-    // TODO: It might take a bit of effort but this can probably be privated.
-    public abstract void SendBriefing(ICommonSession? session, string briefing, Color? briefingColor, SoundSpecifier? briefingSound);
 
     /// <summary>
     /// Returns a list of all antag players who are constrained by a job whitelist or blacklist from an antag.

@@ -84,11 +84,11 @@ public sealed partial class XenoborgSystem : EntitySystem
         if (!TryComp<ActorComponent>(ent, out var actorComp))
             return;
 
-        _antag.SendBriefing(actorComp.PlayerSession,
-            Loc.GetString(comp.BriefingText),
-            XenoborgBriefingColor,
-            comp.BriefingSound
-        );
+        // _antag.SendBriefing(actorComp.PlayerSession,
+        //     Loc.GetString(comp.BriefingText),
+        //     XenoborgBriefingColor,
+        //     comp.BriefingSound
+        // );
     }
 
     private void OnXenoborgMindRemoved(EntityUid ent, XenoborgComponent comp, MindRemovedMessage args)

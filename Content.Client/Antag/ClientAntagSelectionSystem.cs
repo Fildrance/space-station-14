@@ -10,11 +10,6 @@ namespace Content.Client.Antag;
 /// <inheritdoc/>
 public sealed partial class ClientAntagSelectionSystem : AntagSelectionSystem
 {
-    public override void SendBriefing(ICommonSession? session, string briefing, Color? briefingColor, SoundSpecifier? briefingSound)
-    {
-
-    }
-
     public override IEnumerable<ProtoId<AntagPrototype>> GetValidAntagPreferences(ICommonSession session, List<ProtoId<AntagPrototype>>? filter = null)
     {
         yield break;

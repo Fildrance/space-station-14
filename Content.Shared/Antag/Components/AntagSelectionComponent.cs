@@ -1,6 +1,7 @@
 using Content.Shared.Antag.Selectors;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -44,9 +45,17 @@ public sealed partial class AntagSelectionComponent : Component
 
     /// <summary>
     /// The minds and original names of the players assigned to be antagonists, as well as their assigned antag.
+    /// TODO: Replace the Hashset with a MindData struct that connects a role, name, and other useful data...
     /// </summary>
     [DataField]
+    [Obsolete]
     public Dictionary<ProtoId<AntagSpecifierPrototype>, HashSet<(EntityUid uid, string name)>> AssignedMinds = new();
+
+    /// <summary>
+    /// A dictionary of each antag specifier assigned by this rule, and the associated role and mind entities for those specifiers.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<AntagSpecifierPrototype>, List<MindRoleIdentifier>> AssignedRoles = new();
 
     /// <summary>
     /// When the antag selection will occur.
@@ -67,6 +76,20 @@ public sealed partial class AntagSelectionComponent : Component
     /// </summary>
     [DataField]
     public bool RemoveUponFailedSpawn = true;
+}
+
+/// <summary>
+/// Represents a unique identifier for a MindRole entity, and its associated mind.
+/// </summary>
+[DataDefinition]
+public readonly partial record struct MindRoleIdentifier(EntityUid Mind, EntityUid MindRole, NetUserId Session)
+{
+    public void Deconstruct(out EntityUid mind, out EntityUid role, out NetUserId session)
+    {
+        mind = Mind;
+        role = MindRole;
+        session = Session;
+    }
 }
 
 /// <remarks>

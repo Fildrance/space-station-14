@@ -12,5 +12,4 @@
   id: Dragon
   spawnerPrototype: SpawnPointGhostDragon
   pickPlayer: false
-  mindRoles:
-  - MindRoleDragon
+  mindRole: MindRoleDragon

@@ -4,13 +4,14 @@ using Content.Shared.Localizations;
 using Content.Shared.Mind;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
+using Content.Shared.Sprite;
 using Content.Shared.Station.Systems;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.GameTicking.Rules;
 
 public sealed partial class DragonRuleSystem : GameRuleSystem<DragonRuleComponent>
 {
-    [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedRoleSystem _roleSystem = default!;
@@ -38,7 +39,7 @@ public sealed partial class DragonRuleSystem : GameRuleSystem<DragonRuleComponen
         if(dragonRole is null)
             return;
 
-        _antag.SendBriefing(args.EntityUid, MakeBriefing(args.EntityUid), null, null);
+        args.AppendBriefing(MakeBriefing(args.EntityUid));
     }
 
     private string MakeBriefing(EntityUid dragon)
@@ -60,8 +61,10 @@ public sealed partial class DragonRuleSystem : GameRuleSystem<DragonRuleComponen
             direction = ContentLocalizationManager.FormatDirection(vectorToStation.GetDir());
         }
 
-        var briefing = Loc.GetString("dragon-role-briefing", ("direction", direction));
+        var briefing = new FormattedMessage();
+        briefing.PushColor(CompOrNull<RandomSpriteComponent>(dragon)?.Selected.FirstOrNull()?.Value.Color ?? Color.Yellow);  // TODO: What the fuck
+        briefing.AddMarkupOrThrow(Loc.GetString("dragon-role-briefing", ("direction", direction)));
 
-        return briefing;
+        return briefing.ToMarkup();
     }
 }

@@ -48,23 +48,11 @@ public abstract partial class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComp
     }
 
     [SubscribeLocalEvent]
-    private void OnGetBriefing(Entity<NukeopsRoleComponent> role, ref GetBriefingEvent args)
-    {
-        // TODO Different character screen briefing for the 3 nukie types
-        args.Append(Loc.GetString("nukeops-briefing"));
-    }
-
-    [SubscribeLocalEvent]
     private void OnAfterAntagEntSelected(Entity<NukeopsRuleComponent> ent, ref AfterAntagEntitySelectedEvent args)
     {
-        var target = (ent.Comp.TargetStation is not null) ? Name(ent.Comp.TargetStation.Value) : "the target";
+        var target = ent.Comp.TargetStation is { } station ? Name(station) : "the target";
 
-        Antag.SendBriefing(args.Session,
-            Loc.GetString("nukeops-welcome",
-                ("station", target),
-                ("name", Name(ent))),
-            Color.Red,
-            ent.Comp.GreetSoundNotification);
+        args.AppendBriefing( Loc.GetString("nukeops-welcome", ("station", target), ("name", Name(ent))));
     }
 }
 

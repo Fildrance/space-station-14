@@ -69,6 +69,7 @@ public sealed partial class TraitorRuleComponent : Component
 
     /// <summary>
     ///     Path to antagonist alert sound.
+    ///     TODO: MOVE THIS TO THE MINDROLE STOP DUPLICATING CODE EVERYWHERE!!!!!!!!!!!!!!!!!!!!
     /// </summary>
     [DataField]
     public SoundSpecifier GreetSoundNotification = new SoundPathSpecifier("/Audio/Ambience/Antag/traitor_start.ogg");

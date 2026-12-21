@@ -25,9 +25,9 @@
   - type: Thieving
     stripTimeReduction: 2
     stealthy: true
-  mindRoles:
-  - MindRoleThief
+  mindRole: MindRoleThief
   briefing:
+    text: help
     sound: "/Audio/Misc/thief_greeting.ogg"
 
 - type: startingGear

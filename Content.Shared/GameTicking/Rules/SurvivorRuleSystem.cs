@@ -45,7 +45,8 @@ public sealed partial class SurvivorRuleSystem : GameRuleSystem<SurvivorRuleComp
 
             EnsureComp<SurvivorComponent>(mind);
             _role.MindAddRole(mind, "MindRoleSurvivor");
-            _antag.SendBriefing(ent, Loc.GetString("survivor-role-greeting"), Color.Olive, null);
+            // TODO: FIX
+            //_antag.SendBriefing(ent, Loc.GetString("survivor-role-greeting"), Color.Olive, null);
         }
     }
 
@@ -61,16 +62,20 @@ public sealed partial class SurvivorRuleSystem : GameRuleSystem<SurvivorRuleComp
         base.AppendRoundEndText(rule, ref args);
 
         // Using this instead of alive antagonists to make checking for shuttle & if the ent is alive easier
-        var existingSurvivors = AllEntityQuery<SurvivorComponent, MindComponent>();
+        var existingSurvivors = AllEntityQuery<SurvivorRoleComponent>();
 
         var deadSurvivors = 0;
         var aliveMarooned = 0;
         var aliveOnShuttle = 0;
         var eShuttle = _eShuttle.GetShuttle();
 
-        while (existingSurvivors.MoveNext(out _, out _, out var mindComp))
+        while (existingSurvivors.MoveNext(out var uid, out _))
         {
             // If their brain is gone or they respawned/became a ghost role
+            var xform = Transform(uid);
+            if (!TryComp<MindComponent>(xform.ParentUid, out var mindComp))
+                continue;
+
             if (mindComp.CurrentEntity is null)
             {
                 deadSurvivors++;

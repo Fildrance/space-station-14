@@ -86,15 +86,15 @@ public abstract partial class SharedRoleSystem : EntitySystem
     /// <param name="protoId">The mind role to add</param>
     /// <param name="mind">If the mind component is provided, it will be checked if it belongs to the mind entity</param>
     /// <param name="silent">If true, no briefing will be generated upon receiving the mind role</param>
-    public void MindAddRole(EntityUid mindId,
+    public Entity<MindRoleComponent>? MindAddRole(EntityUid mindId,
         EntProtoId protoId,
         MindComponent? mind = null,
         bool silent = false)
     {
         if (protoId == "MindRoleJob")
-            MindAddJobRole(mindId, mind, silent, "");
+            return MindAddJobRole(mindId, mind, silent, "");
         else
-            MindAddRoleDo(mindId, protoId, mind, silent);
+            return MindAddRoleDo(mindId, protoId, mind, silent);
     }
 
     /// <summary>
@@ -104,32 +104,31 @@ public abstract partial class SharedRoleSystem : EntitySystem
     /// <param name="mind">If the mind component is provided, it will be checked if it belongs to the mind entity</param>
     /// <param name="silent">If true, no briefing will be generated upon receiving the mind role</param>
     /// <param name="jobPrototype">The Job prototype for the new role</param>
-    public void MindAddJobRole(EntityUid mindId,
+    public Entity<MindRoleComponent>? MindAddJobRole(EntityUid mindId,
         MindComponent? mind = null,
         bool silent = false,
         string? jobPrototype = null)
     {
         if (!Resolve(mindId, ref mind))
-            return;
+            return null;
 
         // Can't have someone get paid for two jobs now, can we
-        if (MindHasRole<JobRoleComponent>((mindId, mind), out var jobRole)
-            && jobRole.Value.Comp1.JobPrototype != jobPrototype)
-        {
-            _adminLogger.Add(LogType.Mind,
-                LogImpact.Low,
-                $"Job Role of {ToPrettyString(mind.OwnedEntity)} changed from '{jobRole.Value.Comp1.JobPrototype}' to '{jobPrototype}'");
+        if (!MindHasRole<JobRoleComponent>((mindId, mind), out var jobRole)
+            || jobRole.Value.Comp1.JobPrototype == jobPrototype)
+            return MindAddRoleDo(mindId, "MindRoleJob", mind, silent, jobPrototype);
 
-            jobRole.Value.Comp1.JobPrototype = jobPrototype;
-        }
-        else
-            MindAddRoleDo(mindId, "MindRoleJob", mind, silent, jobPrototype);
+        _adminLogger.Add(LogType.Mind,
+            LogImpact.Low,
+            $"Job Role of {ToPrettyString(mind.OwnedEntity)} changed from '{jobRole.Value.Comp1.JobPrototype}' to '{jobPrototype}'");
+
+        jobRole.Value.Comp1.JobPrototype = jobPrototype;
+        return jobRole;
     }
 
     /// <summary>
     ///     Creates a Mind Role
     /// </summary>
-    private void MindAddRoleDo(EntityUid mindId,
+    private Entity<MindRoleComponent>? MindAddRoleDo(EntityUid mindId,
         EntProtoId protoId,
         MindComponent? mind = null,
         bool silent = false,
@@ -138,13 +137,13 @@ public abstract partial class SharedRoleSystem : EntitySystem
         if (!Resolve(mindId, ref mind))
         {
             Log.Error($"Failed to add role {protoId} to {ToPrettyString(mindId)} : Mind does not match provided mind component");
-            return;
+            return null;
         }
 
         if (!ProtoMan.Resolve(protoId, out var protoEnt))
         {
             Log.Error($"Failed to add role {protoId} to {ToPrettyString(mindId)} : Role prototype does not exist");
-            return;
+            return null;
         }
 
         //TODO don't let a prototype being added a second time
@@ -154,7 +153,7 @@ public abstract partial class SharedRoleSystem : EntitySystem
         if (!PredictedTrySpawnInContainer(protoId, mindId, MindComponent.MindRoleContainerId, out var mindRoleId))
         {
             Log.Error($"Failed to add role {protoId} to {ToPrettyString(mindId)} : Could not spawn the role entity inside the container");
-            return;
+            return null;
         }
 
         var mindRoleComp = EnsureComp<MindRoleComponent>(mindRoleId.Value);
@@ -191,6 +190,8 @@ public abstract partial class SharedRoleSystem : EntitySystem
                 LogImpact.Low,
                 $"{name} added to {ToPrettyString(mindId)}");
         }
+
+        return (mindRoleId.Value, mindRoleComp);
     }
 
     /// <summary>

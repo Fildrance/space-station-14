@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Antag.Components;
 using Content.Shared.Clothing;
@@ -11,10 +12,10 @@ using Content.Shared.GameTicking.Rules;
 using Content.Shared.Mind;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
+using Content.Shared.Roles.Components;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared.Whitelist;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -47,7 +48,7 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
     [Dependency] protected EntityWhitelistSystem Whitelist = default!;
     [Dependency] protected FollowerSystem Follower = default!;
     [Dependency] protected LoadoutSystem Loadout = default!;
-    [Dependency] protected SharedAudioSystem Audio = default!;
+    [Dependency] private RoleBriefingSystem _briefing = default!;
     [Dependency] protected SharedJobSystem Jobs = default!;
     [Dependency] protected SharedMindSystem Mind = default!;
     [Dependency] protected SharedRoleSystem Role = default!;
@@ -708,33 +709,37 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
 
         // Ensure that we have the right mind for our entity.
         if (!Mind.TryGetMind(player, out var mind, out var mindComp) || mindComp.OwnedEntity != antag)
-            mind = Mind.CreateMind(player.UserId, Name(antag));
+            (mind, mindComp) = Mind.CreateMind(player.UserId, Name(antag));
 
         Mind.TransferTo(mind, antag, ghostCheckOverride: true);
-        Role.MindAddRoles(mind, prototype.MindRoles, silent: true);
-        AssignMind(gameRule, prototype, mind, antag);
+        if (Role.MindAddRole(mind, prototype.MindRole, mindComp) is not { } role)
+        {
+            // This should never happen since we make a mind above. Tests will also catch this immediately if you break this.
+            // Deselecting at this point would cause more problems than solutions so we just return since it's fucked anyways.
+            // TODO: MindEnsureRole?
+            Log.Error($"Antag {ToPrettyString(antag)} owned by {player.Name} could not have its mind role attached");
+            return;
+        }
+
+        AssignMindRole(gameRule, prototype, mind, role, player);
 
         Log.Debug($"Assigned {ToPrettyString(antag):target}, mind {ToPrettyString(mind):target} as antagonist: {ToPrettyString(gameRule):user}");
         AdminLogger.Add(LogType.AntagSelection, $"Assigned {ToPrettyString(antag):target}, mind {ToPrettyString(mind):target} as antagonist: {ToPrettyString(gameRule):user}");
 
-        SendBriefing(player, prototype.Briefing);
-
-        var afterEv = new AfterAntagEntitySelectedEvent(player, antag, gameRule, prototype);
+        var afterEv = new AfterAntagEntitySelectedEvent(player, antag, role, gameRule, prototype);
         RaiseLocalEvent(gameRule, ref afterEv, true);
+
+        if (afterEv.Briefing is { } briefing)
+            _briefing.SendBriefing(player, briefing, null);
     }
 
-    protected void AssignMind(Entity<AntagSelectionComponent> gameRule, ProtoId<AntagSpecifierPrototype> proto, EntityUid mind, EntityUid antag)
+    private void AssignMindRole(Entity<AntagSelectionComponent> gameRule, ProtoId<AntagSpecifierPrototype> proto, EntityUid mind, EntityUid role, ICommonSession player)
     {
-        if (gameRule.Comp.AssignedMinds.TryGetValue(proto, out var minds))
-        {
-            minds.Add((mind, Name(antag)));
-        }
-        else
-        {
-            var hashset = new HashSet<(EntityUid, string)>();
-            hashset.Add((mind, Name(antag)));
-            gameRule.Comp.AssignedMinds.Add(proto, hashset);
-        }
+        ref var mindRoles = ref CollectionsMarshal.GetValueRefOrAddDefault(gameRule.Comp.AssignedRoles, proto, out var exists);
+        if (!exists)
+            mindRoles = new List<MindRoleIdentifier>();
+
+        mindRoles?.Add(new MindRoleIdentifier(mind, role, player.UserId));
     }
 }
 
@@ -779,7 +784,55 @@ public record struct AntagSelectLocationEvent(Entity<AntagSelectionComponent> Ga
 /// Used for applying additional more complex setup logic.
 /// </summary>
 [ByRefEvent]
-public readonly record struct AfterAntagEntitySelectedEvent(ICommonSession? Session, EntityUid EntityUid, Entity<AntagSelectionComponent> GameRule, AntagSpecifierPrototype Def);
+public record struct AfterAntagEntitySelectedEvent(
+    ICommonSession Session,
+    EntityUid EntityUid,
+    Entity<MindRoleComponent> MindRole,
+    Entity<AntagSelectionComponent> GameRule,
+    AntagSpecifierPrototype Def)
+{
+    /// <summary>
+    /// Session attached to this antag.
+    /// This is not nullable as trying to initialize an antag without a player attached does not work at the moment.
+    /// </summary>
+    public readonly ICommonSession Session = Session;
+
+    /// <summary>
+    /// Antag entity that the above session is attached to.
+    /// </summary>
+    public readonly EntityUid EntityUid = EntityUid;
+
+    /// <summary>
+    /// MindRole associated with this antag.
+    /// </summary>
+    public readonly Entity<MindRoleComponent> MindRole = MindRole;
+
+    /// <summary>
+    /// GameRule Entity this event is being raised to.
+    /// </summary>
+    public readonly Entity<AntagSelectionComponent> GameRule = GameRule;
+
+    /// <summary>
+    /// AntagSpecifierPrototype that this antag is associated with.
+    /// </summary>
+    public readonly AntagSpecifierPrototype Def = Def;
+
+    /// <summary>
+    /// Briefing text to display after event is raised.
+    /// </summary>
+    public string? Briefing { get; private set; }
+
+    public void AppendBriefing(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        if (Briefing == null)
+            Briefing = text;
+        else
+            Briefing += "\n" + text;
+    }
+}
 
 /// <summary>
 /// A given antag definition provided by a game rule.

@@ -4,10 +4,9 @@ roles-antag-survivor-name = Survivor
 # It's a Halo reference
 roles-antag-survivor-objective = Current Objective: Survive
 
-survivor-role-greeting =
-    You are a Survivor. Above all you need to make it back to Central Command alive.
-    Collect as much firepower as needed to guarantee your survival.
-    Trust no one.
+survivor-role-greeting = [color=olive]You are a Survivor. Above all you need to make it back to Central Command alive.
+                         Collect as much firepower as needed to guarantee your survival.
+                         Trust no one.[/color]
 
 survivor-round-end-dead-count =
 {

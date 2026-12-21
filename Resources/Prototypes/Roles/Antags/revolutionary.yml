@@ -35,8 +35,7 @@
   components:
   - type: Revolutionary
   - type: HeadRevolutionary
-  mindRoles:
-  - MindRoleHeadRevolutionary
+  mindRole: MindRoleHeadRevolutionary
 
 # TODO: Make it so creating new revolutionaries uses antag prototypes! This saves a *lot* of boilerplate for conversion antags.
 

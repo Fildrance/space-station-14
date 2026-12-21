@@ -91,7 +91,8 @@ public abstract partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleComp
 
         if (rule.Comp.GiveBriefing)
         {
-            _antag.SendBriefing(traitor, GenerateBriefing(codewords, code, issuer), null, rule.Comp.GreetSoundNotification);
+            // TODO: FIX
+            //_antag.SendBriefing(traitor, GenerateBriefing(codewords, code, issuer), null, rule.Comp.GreetSoundNotification);
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Sent the Briefing");
         }
 
@@ -107,7 +108,7 @@ public abstract partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleComp
         {
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Add traitor briefing components");
             EnsureComp<RoleBriefingComponent>(traitorRole.Value.Owner, out var briefingComp);
-            briefingComp.Briefing = briefing;
+            //briefingComp.Briefing = briefing;
         }
         else
         {

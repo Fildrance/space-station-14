@@ -1,7 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Linq;
 using Content.Server.Administration.Managers;
-using Content.Server.Chat.Managers;
 using Content.Server.GameTicking.Events;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Ghost.Roles;
@@ -11,9 +10,7 @@ using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Antag;
 using Content.Shared.Antag.Components;
-using Content.Shared.Chat;
 using Content.Shared.Roles;
-using Robust.Shared.Audio;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -23,7 +20,6 @@ namespace Content.Server.Antag;
 public sealed partial class ServerAntagSelectionSystem : AntagSelectionSystem
 {
     [Dependency] private IBanManager _ban = default!;
-    [Dependency] private IChatManager _chat = default!;
     [Dependency] private IServerPreferencesManager _pref = default!;
     [Dependency] private GhostRoleSystem _ghostRole = default!;
     [Dependency] private PlayTimeTrackingSystem _playTime = default!;
@@ -114,19 +110,6 @@ public sealed partial class ServerAntagSelectionSystem : AntagSelectionSystem
                 continue;
 
             yield return antag;
-        }
-    }
-
-    public override void SendBriefing(ICommonSession? session, string briefing, Color? briefingColor, SoundSpecifier? briefingSound)
-    {
-        if (session == null)
-            return;
-
-        Audio.PlayGlobal(briefingSound, session);
-        if (!string.IsNullOrEmpty(briefing))
-        {
-            var wrappedMessage = Loc.GetString("chat-manager-server-wrap-message", ("message", briefing));
-            _chat.ChatMessageToOne(ChatChannel.Server, briefing, wrappedMessage, default, false, session.Channel, briefingColor);
         }
     }
 

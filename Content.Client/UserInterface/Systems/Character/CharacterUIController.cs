@@ -126,9 +126,7 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
     private void CharacterUpdated(CharacterData data)
     {
         if (_window == null)
-        {
             return;
-        }
 
         var (entity, objectives, briefing, jobId, entityName) = data;
 
@@ -183,9 +181,7 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
         if (briefing != null)
         {
             var briefingControl = new ObjectiveBriefingControl();
-            var text = new FormattedMessage();
-            text.PushColor(Color.Yellow);
-            text.AddText(briefing);
+            var text = FormattedMessage.FromMarkupPermissive(briefing);
             briefingControl.Label.SetMessage(text);
             _window.Objectives.AddChild(briefingControl);
         }

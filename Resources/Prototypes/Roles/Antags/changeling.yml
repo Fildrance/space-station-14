@@ -51,8 +51,7 @@
     balance:
       ChangelingDNA: 50
     inputValidation: false
-  mindRoles:
-  - MindRoleChangeling
+  mindRole: MindRoleChangeling
 
 # for the mid round space-spawned changeling
 - type: antagSpecifier
@@ -64,8 +63,7 @@
     text: space-changeling-role-greeting
     color: Red
     sound: /Audio/Ambience/Antag/changeling_start.ogg
-  mindRoles:
-  - MindRoleChangeling
+  mindRole: MindRoleChangeling
   components:
   # meteor!
   - type: PolymorphOnTrigger

@@ -34,8 +34,7 @@
     - NamesNinjaTitle
     - NamesNinja
     nameFormat: name-format-ninja
-  mindRoles:
-  - MindRoleNinja
+  mindRole: MindRoleNinja
 
 #Ninja Gear
 - type: startingGear

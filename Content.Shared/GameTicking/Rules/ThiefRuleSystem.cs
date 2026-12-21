@@ -15,7 +15,8 @@ public sealed partial class ThiefRuleSystem : GameRuleSystem<ThiefRuleComponent>
     private void AfterAntagSelected(Entity<ThiefRuleComponent> mindId, ref AfterAntagEntitySelectedEvent args)
     {
         var ent = args.EntityUid;
-        _antag.SendBriefing(ent, MakeBriefing(ent), null, null);
+        // TODO: FIX
+        //_antag.SendBriefing(ent, MakeBriefing(ent), null, null);
     }
 
     // Character screen briefing

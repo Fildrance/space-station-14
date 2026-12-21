@@ -1,7 +1,8 @@
+using Content.Shared.Antag.Components;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
+using Content.Shared.Roles.Components;
 using Content.Shared.Whitelist;
-using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -99,11 +100,10 @@ public sealed partial class AntagSpecifierPrototype : IPrototype, IInheritingPro
     public ComponentRegistry MindComponents = new();
 
     /// <summary>
-    /// List of Mind Role Prototypes to be added to the player's mind.
+    /// The MindRole prototype that is associated with this antag.
     /// </summary>
     [DataField]
-    [AlwaysPushInheritance]
-    public List<EntProtoId>? MindRoles;
+    public EntProtoId MindRole;
 
     /// <summary>
     /// A set of starting gear that's equipped to the player.
@@ -121,6 +121,7 @@ public sealed partial class AntagSpecifierPrototype : IPrototype, IInheritingPro
     /// A briefing shown to the player.
     /// </summary>
     [DataField]
+    [Obsolete($"Attach briefing data to the {nameof(MindRole)} prototype with {nameof(RoleBriefingComponent)} instead")]
     public BriefingData? Briefing;
 
     /// <summary>
@@ -153,29 +154,3 @@ public enum AntagAcceptability
     /// </summary>
     All,
 }
-
-/// <summary>
-/// Contains data used to generate a briefing.
-/// </summary>
-[DataDefinition]
-public partial struct BriefingData
-{
-    /// <summary>
-    /// The text shown
-    /// </summary>
-    [DataField]
-    public LocId? Text;
-
-    /// <summary>
-    /// The color of the text.
-    /// </summary>
-    [DataField]
-    public Color? Color;
-
-    /// <summary>
-    /// The sound played.
-    /// </summary>
-    [DataField]
-    public SoundSpecifier? Sound;
-}
-

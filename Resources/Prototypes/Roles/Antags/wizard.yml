@@ -42,7 +42,6 @@
     - NamesWizardFirst
     - NamesWizardLast
     nameFormat: name-format-wizard
-  mindRoles:
-  - MindRoleWizard
+  mindRole: MindRoleWizard
 
 # See wizard_startinggear for wiz start gear options

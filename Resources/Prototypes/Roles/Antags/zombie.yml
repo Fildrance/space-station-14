@@ -32,8 +32,7 @@
   - type: ZombifyOnDeath
   - type: IncurableZombie
   - type: InitialInfected
-  mindRoles:
-  - MindRoleInitialInfected
+  mindRole: MindRoleInitialInfected
 
 # TODO: Make it so creating new zombies uses antag prototypes! This saves a *lot* of boilerplate for conversion antags.
 
